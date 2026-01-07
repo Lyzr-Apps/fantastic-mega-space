@@ -55,16 +55,18 @@ interface ArchitectureData {
 }
 
 interface AgentResponse {
-  status: 'success' | 'error';
-  result: {
-    response: string;
+  status?: 'success' | 'error';
+  result?: {
+    response?: string;
     action_taken?: string;
     data?: ArchitectureData;
     suggestions?: string[];
   };
-  metadata: {
-    agent_name: string;
-    timestamp: string;
+  message?: string;
+  response?: string;
+  metadata?: {
+    agent_name?: string;
+    timestamp?: string;
   };
 }
 
@@ -554,7 +556,7 @@ Please analyze this architecture and provide:
       const result = await callAIAgent(message, AGENT_ID);
 
       if (result.success && result.response) {
-        setAgentResponse(result.response);
+        setAgentResponse(result.response as AgentResponse);
       } else {
         setError(result.error || 'Failed to get response from agent');
       }
@@ -587,10 +589,10 @@ Conversation Turns: ${conversationTurns}
 Model: ${modelPreference}
 
 ANALYSIS
-${agentResponse.result.response}
+${agentResponse.result?.response || agentResponse.message || agentResponse.response || 'Analysis completed'}
 
 RECOMMENDATIONS
-${agentResponse.result.suggestions?.join('\n') || 'N/A'}
+${agentResponse.result?.suggestions?.join('\n') || 'N/A'}
     `.trim();
 
     const element = document.createElement('a');
@@ -611,7 +613,7 @@ Conversation Turns: ${conversationTurns}
 Model: ${modelPreference}
 
 Analysis:
-${agentResponse.result.response}`;
+${agentResponse.result?.response || agentResponse.message || agentResponse.response || 'Analysis completed'}`;
 
     navigator.clipboard.writeText(summary).then(() => {
       alert('Summary copied to clipboard!');
@@ -683,7 +685,7 @@ ${agentResponse.result.response}`;
                   <div className="flex-1">
                     <p className="font-semibold text-green-900">Analysis Complete</p>
                     <p className="text-green-800 text-sm mt-1">
-                      {agentResponse.result.response}
+                      {agentResponse.result?.response || agentResponse.message || agentResponse.response || 'Analysis completed successfully'}
                     </p>
                   </div>
                 </div>
@@ -691,16 +693,16 @@ ${agentResponse.result.response}`;
             </Card>
 
             {/* Architecture Card */}
-            <ArchitectureCard data={agentResponse.result.data} />
+            <ArchitectureCard data={agentResponse.result?.data} />
 
             {/* Components Breakdown */}
-            <ComponentsBreakdownTable data={agentResponse.result.data} />
+            <ComponentsBreakdownTable data={agentResponse.result?.data} />
 
             {/* Token Estimation */}
-            <TokenEstimationCard data={agentResponse.result.data} />
+            <TokenEstimationCard data={agentResponse.result?.data} />
 
             {/* Cost Summary */}
-            <CostSummaryCard data={agentResponse.result.data} />
+            <CostSummaryCard data={agentResponse.result?.data} />
 
             {/* Action Buttons */}
             <div className="flex gap-3">
